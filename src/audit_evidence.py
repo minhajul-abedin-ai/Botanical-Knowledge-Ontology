@@ -13,10 +13,12 @@ ALLOWED_LEVELS = {"assignment-explicit", "assignment-inferred", "portfolio-added
 def object_term(predicate: str, value: str):
     if predicate == "type" and value == "TransitiveObjectProperty":
         return OWL.TransitiveProperty
-    if value.lower() in {"true", "false"}:
+    if predicate == "hasVitaminA":
         return Literal(value.lower() == "true", datatype=XSD.boolean)
-    if value.isdigit():
+    if predicate == "growthTimeDays":
         return Literal(int(value), datatype=XSD.integer)
+    if predicate == "hasColor":
+        return Literal(value)
     return BOT[value]
 
 def triple_for(row: dict):
@@ -48,7 +50,10 @@ def audit(graph: Graph, facts_path: Path = FACTS) -> list[str]:
             except Exception as exc:
                 errors.append(f"Line {line}: cannot parse assertion: {exc}")
                 continue
-            if triple not in graph:
+            present = triple in graph
+            if row["predicate"] == "inverseOf":
+                present = present or (triple[2], OWL.inverseOf, triple[0]) in graph
+            if not present:
                 errors.append(f"Line {line}: traceability assertion is absent from RDF graph ({row['subject']}, {row['predicate']}, {row['object']}; {level})")
     return errors
 
