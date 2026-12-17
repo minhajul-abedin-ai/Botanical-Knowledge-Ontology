@@ -164,7 +164,7 @@ python src/validate_ontology.py
 pytest -q
 ```
 
-The validator checks required classes/properties, source-supported facts, disjointness violations, basic numeric integrity and inverse part-whole assertions.
+The validator checks required classes/properties, source-supported facts, disjointness violations, basic numeric integrity and inverse part-whole assertions. Run `python src/audit_evidence.py` to cross-check every row in the traceability CSV against an asserted RDF triple; see `docs/EVIDENCE_AUDIT.md` for scope and limitations.
 
 ## Generate diagrams
 

@@ -15,4 +15,5 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python src/build_ontology.py
       - run: python src/validate_ontology.py
+      - run: python src/audit_evidence.py
       - run: pytest -q
