@@ -25,8 +25,8 @@ def test_audit_rejects_traceability_fact_absent_from_graph():
     graph = Graph().parse(ONTOLOGY, format="turtle")
     errors = _audit_csv(
         graph,
-        "subject,predicate,object,support_level,notes\\n"
-        "Carrot_ind,hasColor,Purple,assignment-explicit,test fixture\\n",
+        "subject,predicate,object,support_level,notes\n"
+        "Carrot_ind,hasColor,Purple,assignment-explicit,test fixture\n",
     )
     assert len(errors) == 1
     assert "absent from RDF graph" in errors[0]
@@ -36,8 +36,8 @@ def test_audit_rejects_unknown_support_level():
     graph = Graph().parse(ONTOLOGY, format="turtle")
     errors = _audit_csv(
         graph,
-        "subject,predicate,object,support_level,notes\\n"
-        "Carrot_ind,hasColor,Orange,unverified,test fixture\\n",
+        "subject,predicate,object,support_level,notes\n"
+        "Carrot_ind,hasColor,Orange,unverified,test fixture\n",
     )
     assert len(errors) == 1
     assert "invalid support_level" in errors[0]
@@ -47,8 +47,8 @@ def test_audit_rejects_empty_required_values():
     graph = Graph().parse(ONTOLOGY, format="turtle")
     errors = _audit_csv(
         graph,
-        "subject,predicate,object,support_level,notes\\n"
-        "Carrot_ind,hasColor,,assignment-explicit,test fixture\\n",
+        "subject,predicate,object,support_level,notes\n"
+        "Carrot_ind,hasColor,,assignment-explicit,test fixture\n",
     )
     assert len(errors) == 1
     assert "empty required value" in errors[0]
@@ -58,8 +58,8 @@ def test_audit_rejects_unsupported_predicates():
     graph = Graph().parse(ONTOLOGY, format="turtle")
     errors = _audit_csv(
         graph,
-        "subject,predicate,object,support_level,notes\\n"
-        "Carrot_ind,arbitraryPredicate,Orange,assignment-explicit,test fixture\\n",
+        "subject,predicate,object,support_level,notes\n"
+        "Carrot_ind,arbitraryPredicate,Orange,assignment-explicit,test fixture\n",
     )
     assert len(errors) == 1
     assert "unsupported predicate" in errors[0]
@@ -69,8 +69,8 @@ def test_audit_rejects_non_boolean_boolean_literal():
     graph = Graph().parse(ONTOLOGY, format="turtle")
     errors = _audit_csv(
         graph,
-        "subject,predicate,object,support_level,notes\\n"
-        "Carrot_ind,hasVitaminA,perhaps,assignment-explicit,test fixture\\n",
+        "subject,predicate,object,support_level,notes\n"
+        "Carrot_ind,hasVitaminA,perhaps,assignment-explicit,test fixture\n",
     )
     assert len(errors) == 1
     assert "true or false" in errors[0]
@@ -80,8 +80,8 @@ def test_audit_rejects_negative_nonnegative_integer_literal():
     graph = Graph().parse(ONTOLOGY, format="turtle")
     errors = _audit_csv(
         graph,
-        "subject,predicate,object,support_level,notes\\n"
-        "Carrot_ind,growthTimeDays,-1,assignment-explicit,test fixture\\n",
+        "subject,predicate,object,support_level,notes\n"
+        "Carrot_ind,growthTimeDays,-1,assignment-explicit,test fixture\n",
     )
     assert len(errors) == 1
     assert "non-negative" in errors[0]
