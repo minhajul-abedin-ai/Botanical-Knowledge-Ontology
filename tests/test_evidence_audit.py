@@ -74,3 +74,14 @@ def test_audit_rejects_non_boolean_boolean_literal():
     )
     assert len(errors) == 1
     assert "true or false" in errors[0]
+
+
+def test_audit_rejects_negative_nonnegative_integer_literal():
+    graph = Graph().parse(ONTOLOGY, format="turtle")
+    errors = _audit_csv(
+        graph,
+        "subject,predicate,object,support_level,notes\n"
+        "Carrot_ind,growthTimeDays,-1,assignment-explicit,test fixture\n",
+    )
+    assert len(errors) == 1
+    assert "non-negative" in errors[0]
