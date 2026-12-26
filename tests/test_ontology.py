@@ -4,6 +4,7 @@ from rdflib import Graph, Namespace, RDF, OWL, XSD, Literal
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+import validate_ontology
 from validate_ontology import validate
 
 BOT = Namespace("https://minhajul-abedin-ai.github.io/botanical-knowledge-ontology#")
@@ -44,3 +45,21 @@ def test_assignment_query_examples_are_represented():
 def test_transitive_demo_fact_is_available():
     g = graph()
     assert (BOT.Tomato_ind, BOT.hasPart, BOT.TomatoSeed) in g
+
+
+def test_non_finite_numeric_values_are_rejected(tmp_path, monkeypatch):
+    source_graph = graph()
+    for lexical_value in ("NaN", "INF", "-INF"):
+        candidate = Graph()
+        for triple in source_graph:
+            candidate.add(triple)
+        candidate.add((
+            BOT.Carrot_ind,
+            BOT.proteinPer100g,
+            Literal(lexical_value, datatype=XSD.double),
+        ))
+        candidate_path = tmp_path / f"ontology-{lexical_value.replace('-', 'minus')}.ttl"
+        candidate.serialize(destination=str(candidate_path), format="turtle")
+        monkeypatch.setattr(validate_ontology, "ONTOLOGY", candidate_path)
+        errors = validate_ontology.validate()
+        assert any("Non-finite numeric value" in error for error in errors), lexical_value
