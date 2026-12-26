@@ -1,4 +1,5 @@
 from pathlib import Path
+import math
 import sys
 from rdflib import Graph, Namespace, RDF, RDFS, OWL, XSD, Literal
 
@@ -32,7 +33,6 @@ def validate() -> list[str]:
     if (BOT.hasPart, OWL.inverseOf, BOT.isPartOf) not in g:
         errors.append("hasPart / isPartOf inverse axiom missing")
 
-    # Source-supported carrot facts.
     expected = [
         (BOT.Carrot_ind, RDF.type, BOT.RootVegetable),
         (BOT.Carrot_ind, BOT.hasColor, Literal("Orange")),
@@ -45,7 +45,6 @@ def validate() -> list[str]:
         if triple not in g:
             errors.append(f"Missing source-supported triple: {triple}")
 
-    # Check declared disjoint classes for direct instance overlap.
     for a, _, b in g.triples((None, OWL.disjointWith, None)):
         a_members = set(g.subjects(RDF.type, a))
         b_members = set(g.subjects(RDF.type, b))
@@ -53,19 +52,20 @@ def validate() -> list[str]:
         if overlap:
             errors.append(f"Disjointness violation between {a} and {b}: {sorted(map(str, overlap))}")
 
-    # Check numeric data are non-negative.
+    # Numeric properties must contain finite, non-negative values.
     for prop in [BOT.proteinPer100g, BOT.carbPer100g, BOT.fatPer100g, BOT.caloriesPer100g, BOT.growthTimeDays]:
         for subj, _, obj in g.triples((None, prop, None)):
             try:
-                if float(obj) < 0:
+                value = float(obj)
+                if not math.isfinite(value):
+                    errors.append(f"Non-finite numeric value for {prop} on {subj}: {obj}")
+                elif value < 0:
                     errors.append(f"Negative numeric value for {prop} on {subj}: {obj}")
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, OverflowError):
                 errors.append(f"Non-numeric value for numeric property {prop} on {subj}: {obj}")
 
-    # Ensure every explicit hasPart assertion has an inverse isPartOf assertion.
     for whole, _, part in g.triples((None, BOT.hasPart, None)):
         if (part, BOT.isPartOf, whole) not in g and part != BOT.TomatoSeed:
-            # Tomato->Seed is an explicit transitive closure convenience; its direct inverse isPartOf TomatoFruit.
             errors.append(f"Missing inverse isPartOf assertion for {whole} hasPart {part}")
 
     return errors
