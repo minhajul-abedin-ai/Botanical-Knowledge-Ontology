@@ -12,7 +12,7 @@ CLI = ROOT / "src" / "graph_fingerprint.py"
 def test_cli_emits_machine_readable_fingerprint_json(tmp_path: Path):
     ontology = tmp_path / "sample.ttl"
     ontology.write_text(
-        '<urn:subject> <urn:predicate> "value" .\n',
+        '<urn:subject> <urn:predicate> "value" .',
         encoding="utf-8",
     )
 
