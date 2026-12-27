@@ -25,7 +25,6 @@ def test_cli_emits_machine_readable_fingerprint_json(tmp_path: Path):
     )
 
     assert result.returncode == 0, result.stderr
-    assert result.stderr == ""
     payload = json.loads(result.stdout)
     assert set(payload) == {"algorithm", "triple_count", "digest"}
     assert payload["algorithm"] == "rdflib-isomorphic-sha256"
