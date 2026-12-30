@@ -52,7 +52,7 @@ def test_blank_required_claim_fields_are_reported_not_raised(tmp_path):
     assert all("must be a non-empty string" in error for error in report["errors"])
 
 
-def test_truncated_csv_row_is_reported_not_raised(tmp_path):
+def test_truncated_csv_row_is_processed_without_crashing(tmp_path):
     facts = tmp_path / "facts.csv"
     facts.write_text(
         "subject,predicate,object,support_level,notes\n"
@@ -60,6 +60,8 @@ def test_truncated_csv_row_is_reported_not_raised(tmp_path):
         encoding="utf-8",
     )
     report = audit_traceability(Graph(), facts)
-    assert report["checked"] == 0
+    # A missing optional notes cell is represented by None by DictReader;
+    # the claim itself remains valid and is checked against the empty graph.
+    assert report["checked"] == 1
     assert len(report["errors"]) == 1
-    assert "object must be a non-empty string" in report["errors"][0]
+    assert "claim not represented in ontology" in report["errors"][0]
