@@ -20,16 +20,26 @@ DEFAULT_ONTOLOGY = ROOT / "ontology" / "botanical_ontology.ttl"
 REQUIRED_COLUMNS = {"subject", "predicate", "object", "support_level", "notes"}
 SUPPORT_LEVELS = {"assignment-explicit", "assignment-inferred"}
 
+
+def _required_text(row: dict[str, str], field: str) -> str:
+    """Return a non-empty CSV field or raise a row-level validation error."""
+    value = row.get(field)
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{field} must be a non-empty string")
+    return value.strip()
+
+
 def _term(value: str):
     value = value.strip()
     if not value:
         raise ValueError("empty RDF term")
     return BOT[value]
 
+
 def claim_triple(row: dict[str, str]):
-    subject = _term(row["subject"])
-    predicate_name = row["predicate"].strip()
-    obj_text = row["object"].strip()
+    subject = _term(_required_text(row, "subject"))
+    predicate_name = _required_text(row, "predicate")
+    obj_text = _required_text(row, "object")
 
     if predicate_name == "subClassOf":
         predicate, obj = RDFS.subClassOf, _term(obj_text)
@@ -51,6 +61,7 @@ def claim_triple(row: dict[str, str]):
         else:
             obj = Literal(obj_text) if predicate_name in {"hasColor", "hasOrigin", "hasTaste"} else _term(obj_text)
     return subject, predicate, obj
+
 
 def audit_traceability(graph: Graph, facts_path: Path) -> dict:
     errors: list[str] = []
@@ -83,6 +94,7 @@ def audit_traceability(graph: Graph, facts_path: Path) -> dict:
         "errors": errors,
     }
 
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--facts", type=Path, default=DEFAULT_FACTS)
@@ -92,6 +104,7 @@ def main() -> int:
     report = audit_traceability(graph, args.facts)
     print(json.dumps(report, indent=2))
     return 1 if report["errors"] else 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

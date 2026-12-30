@@ -21,9 +21,11 @@ python src/audit_traceability.py --facts data/source_supported_facts.csv \
   --ontology ontology/botanical_ontology.ttl
 ```
 
-The JSON report includes the number of checked claims, counts by provenance
-label, and any missing or malformed claims. The command exits non-zero if an
-issue is found.
+The JSON report includes the number of valid claims checked, counts by provenance
+label, and any missing or malformed claims. Blank subject, predicate or object
+fields and truncated CSV rows are reported as row-level validation errors rather
+than causing an uncaught attribute error. The command exits non-zero if an issue
+is found.
 
 ## Interpretation and limits
 
